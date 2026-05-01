@@ -156,16 +156,13 @@ function drawChart() {
   ctx.strokeStyle='rgba(10,37,64,0.07)'; ctx.lineWidth=1;
   for(let i=0;i<=5;i++){const y=pad.t+gh*(i/5);ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(pad.l+gw,y);ctx.stroke();}
 
-  // Population curve (area fill)
-  ctx.beginPath();
-  let popPts = [];
+  // Population curve — properly cumulative (integrates natural increase)
+  let pop = 5;
+  const popPts = [];
   for(let i=0;i<=100;i++){
     const {br,dr}=getBRDR(i);
-    const popH=20+(br-dr>0?Math.max(0,br-dr)*1.2:0);
-    const popCum = i<20?5:5+Math.max(0,popH-10)*0.8;
-    const sx=pad.l+(i/100)*gw;
-    // simple cumulative population proxy
-    popPts.push({x:sx,p:Math.min(90,popCum)});
+    pop = Math.min(95, pop + Math.max(0, (br-dr)) / 35);
+    popPts.push({x: pad.l+(i/100)*gw, p: pop});
   }
   const maxPop = Math.max(...popPts.map(p=>p.p));
   ctx.beginPath();
