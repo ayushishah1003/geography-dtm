@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demographic Transition Model — DP Geography</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0A2540;--navy-mid:#1B3A5C;--navy-pale:#E6EDF5;--gold:#C9A961;--gold-pale:#FAF7EE;--bg:#F5F2EC;--ink:#2C2C2C;--ink2:#4A4A4A;--ink3:#7A7A7A;--border:#DDD8CE;--white:#fff;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--ink);}
+header{background:var(--navy);padding:1.2rem 2rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;}
+header h1{color:#fff;font-size:1.3rem;font-weight:800;}
+.tag{background:var(--gold);color:var(--navy);font-size:11px;font-weight:800;padding:3px 10px;border-radius:100px;text-transform:uppercase;letter-spacing:.05em;}
+.container{max-width:920px;margin:0 auto;padding:2rem 1.5rem;}
+.grid{display:grid;grid-template-columns:1fr 300px;gap:1.5rem;align-items:start;}
+.card{background:var(--white);border:1.5px solid var(--border);border-radius:16px;padding:1.25rem;}
+.card-title{font-size:13px;font-weight:800;color:var(--navy);text-transform:uppercase;letter-spacing:.06em;margin-bottom:1rem;}
+canvas{width:100%;display:block;border-radius:8px;}
+.slider-row{margin-bottom:1rem;}
+.slider-label{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:var(--ink2);margin-bottom:5px;}
+.slider-label span{font-family:'DM Mono',monospace;color:var(--navy);}
+input[type=range]{width:100%;accent-color:var(--navy);cursor:pointer;}
+.stage-panel{border-radius:12px;padding:1rem;margin-top:.75rem;border:1.5px solid var(--border);}
+.stage-num{font-size:.85rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;}
+.stage-name{font-size:1.1rem;font-weight:800;color:var(--navy);margin-bottom:6px;}
+.stage-desc{font-size:12.5px;color:var(--ink3);line-height:1.6;}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:.75rem;}
+.metric{background:var(--navy-pale);border-radius:10px;padding:10px;text-align:center;}
+.metric-val{font-size:1.3rem;font-weight:800;color:var(--navy);font-family:'DM Mono',monospace;}
+.metric-lbl{font-size:11px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.04em;margin-top:2px;}
+.country-btn-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:1rem;}
+.country-btn{flex:1;min-width:80px;padding:7px;border-radius:8px;border:1.5px solid var(--border);background:var(--white);font-family:'Nunito',sans-serif;font-size:11.5px;font-weight:700;cursor:pointer;transition:all .15s;color:var(--ink2);}
+.country-btn.active,.country-btn:hover{background:var(--navy);color:#fff;border-color:var(--navy);}
+.ib-box{background:var(--gold-pale);border:1.5px solid var(--gold);border-radius:12px;padding:1rem;margin-top:1rem;font-size:13px;color:#6a4a08;line-height:1.65;}
+.ib-box strong{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;}
+footer{text-align:center;padding:1.5rem;font-size:12px;color:var(--ink3);border-top:1px solid var(--border);}
+@media(max-width:640px){.grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Demographic Transition Model</h1>
+  <span class="tag">DP Geography · Unit 1 — Population</span>
+</header>
+<div class="container">
+  <div class="grid">
+    <div class="card">
+      <div class="card-title">Birth Rate, Death Rate &amp; Population</div>
+      <canvas id="chart" height="320"></canvas>
+    </div>
+    <div>
+      <div class="card">
+        <div class="card-title">Country Examples</div>
+        <div class="country-btn-row">
+          <button class="country-btn" onclick="setCountry('niger',this)">Niger</button>
+          <button class="country-btn" onclick="setCountry('india',this)">India</button>
+          <button class="country-btn" onclick="setCountry('brazil',this)">Brazil</button>
+          <button class="country-btn active" onclick="setCountry('uk',this)">UK</button>
+          <button class="country-btn" onclick="setCountry('japan',this)">Japan</button>
+        </div>
+        <div class="slider-row">
+          <div class="slider-label">Time Progress (Stage) <span id="stv">Stage 4</span></div>
+          <input type="range" id="stage-slider" min="0" max="100" value="75">
+        </div>
+        <div class="stage-panel" id="stage-panel">
+          <div class="stage-num" id="stage-num" style="color:var(--gold)">Stage 4</div>
+          <div class="stage-name" id="stage-name">Low Fluctuating</div>
+          <div class="stage-desc" id="stage-desc">Both birth and death rates are low and fluctuating. Population growth is slow. Characteristic of many MEDCs.</div>
+        </div>
+        <div class="metrics">
+          <div class="metric"><div class="metric-val" id="br-val">12</div><div class="metric-lbl">Birth Rate ‰</div></div>
+          <div class="metric"><div class="metric-val" id="dr-val">11</div><div class="metric-lbl">Death Rate ‰</div></div>
+          <div class="metric"><div class="metric-val" id="ngr-val">+1</div><div class="metric-lbl">Nat. Growth ‰</div></div>
+          <div class="metric"><div class="metric-val" id="pop-val">75M</div><div class="metric-lbl">Population</div></div>
+        </div>
+      </div>
+      <div class="ib-box">
+        <strong>IB Connection</strong>
+        The DTM shows how birth and death rates change as a country develops. Natural increase = BR − DR. Countries move through stages at different rates due to economic, social and political factors.
+      </div>
+    </div>
+  </div>
+</div>
+<footer>Fountainhead School · IB Simulation Library · Built with Claude AI</footer>
+<script>
+const canvas = document.getElementById('chart');
+const ctx = canvas.getContext('2d');
+let stagePos = 75;
+let targetStage = 75;
+
+const countries = {
+  niger:{name:'Niger',stage:12},
+  india:{name:'India',stage:40},
+  brazil:{name:'Brazil',stage:58},
+  uk:{name:'UK',stage:75},
+  japan:{name:'Japan',stage:90}
+};
+
+const stages = [
+  {name:'High Fluctuating',color:'#E74C3C',desc:'Both birth rate and death rate are high and fluctuating. Population grows very slowly. Pre-industrial, subsistence agriculture, high infant mortality.'},
+  {name:'Early Expanding',color:'#E67E22',desc:'Death rate falls sharply due to improved medicine, sanitation and food supply. Birth rate remains high. Population grows rapidly.'},
+  {name:'Late Expanding',color:'#F39C12',desc:'Birth rate begins to fall as urbanisation increases, women are educated, and family planning is introduced. Death rate continues to fall.'},
+  {name:'Low Fluctuating',color:'#2980B9',desc:'Both birth and death rates are low and fluctuating. Population growth is slow. Characteristic of many MEDCs.'},
+  {name:'Natural Decrease',color:'#8E44AD',desc:'Death rate exceeds birth rate. Population declines. May be offset by immigration. Common in post-industrial economies like Japan.'}
+];
+
+function setCountry(c, btn) {
+  document.querySelectorAll('.country-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  targetStage = countries[c].stage;
+  document.getElementById('stage-slider').value = targetStage;
+  stagePos = targetStage;
+}
+
+document.getElementById('stage-slider').addEventListener('input', e => {
+  stagePos = +e.target.value;
+  targetStage = stagePos;
+});
+
+function getBRDR(t) {
+  // t: 0-100
+  const br = t < 25 ? 45 : t < 45 ? 45 - (t-25)*1.5 : t < 70 ? 15 - (t-45)*0.1 : t < 85 ? 12 : 10-(t-85)*0.2;
+  const dr = t < 10 ? 40 : t < 30 ? 40 - (t-10)*2 : t < 50 ? 18 - (t-30)*0.3 : t < 75 ? 12 : 11 + (t-75)*0.2;
+  return {br: Math.max(5,Math.min(50,br)), dr: Math.max(5,Math.min(50,dr))};
+}
+
+function getStage(t) {
+  if(t < 20) return 0;
+  if(t < 40) return 1;
+  if(t < 60) return 2;
+  if(t < 80) return 3;
+  return 4;
+}
+
+function drawChart() {
+  const W=canvas.offsetWidth*(devicePixelRatio||1), H=320*(devicePixelRatio||1);
+  canvas.width=W; canvas.height=H;
+  const dpr=devicePixelRatio||1;
+  ctx.scale(dpr,dpr);
+  const w=W/dpr,h=H/dpr;
+  const pad={l:50,r:20,t:30,b:50};
+  const gw=w-pad.l-pad.r, gh=h-pad.t-pad.b;
+
+  ctx.fillStyle='#F8FAFC'; ctx.fillRect(0,0,w,h);
+
+  // Stage zones
+  const stageColors=['rgba(231,76,60,0.07)','rgba(230,126,34,0.07)','rgba(243,156,18,0.07)','rgba(41,128,185,0.07)','rgba(142,68,173,0.07)'];
+  const stageW = gw/5;
+  stageColors.forEach((c,i)=>{
+    ctx.fillStyle=c; ctx.fillRect(pad.l+i*stageW,pad.t,stageW,gh);
+    ctx.fillStyle='rgba(10,37,64,0.4)'; ctx.font='bold 10px Nunito'; ctx.textAlign='center';
+    ctx.fillText('Stage '+(i+1),pad.l+i*stageW+stageW/2,pad.t+12);
+  });
+
+  // Grid
+  ctx.strokeStyle='rgba(10,37,64,0.07)'; ctx.lineWidth=1;
+  for(let i=0;i<=5;i++){const y=pad.t+gh*(i/5);ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(pad.l+gw,y);ctx.stroke();}
+
+  // Population curve (area fill)
+  ctx.beginPath();
+  let popPts = [];
+  for(let i=0;i<=100;i++){
+    const {br,dr}=getBRDR(i);
+    const popH=20+(br-dr>0?Math.max(0,br-dr)*1.2:0);
+    const popCum = i<20?5:5+Math.max(0,popH-10)*0.8;
+    const sx=pad.l+(i/100)*gw;
+    // simple cumulative population proxy
+    popPts.push({x:sx,p:Math.min(90,popCum)});
+  }
+  const maxPop = Math.max(...popPts.map(p=>p.p));
+  ctx.beginPath();
+  popPts.forEach((pt,i)=>{
+    const sy=pad.t+(1-pt.p/maxPop)*gh;
+    i===0?ctx.moveTo(pt.x,pad.t+gh):ctx.lineTo(pt.x,sy);
+  });
+  ctx.lineTo(pad.l+gw,pad.t+gh); ctx.closePath();
+  ctx.fillStyle='rgba(10,37,64,0.06)'; ctx.fill();
+  ctx.beginPath();
+  popPts.forEach((pt,i)=>{
+    const sy=pad.t+(1-pt.p/maxPop)*gh;
+    i===0?ctx.moveTo(pt.x,sy):ctx.lineTo(pt.x,sy);
+  });
+  ctx.strokeStyle='rgba(10,37,64,0.25)'; ctx.lineWidth=1.5; ctx.setLineDash([4,3]); ctx.stroke(); ctx.setLineDash([]);
+
+  // Birth rate
+  ctx.beginPath(); ctx.strokeStyle='#c0392b'; ctx.lineWidth=2.5;
+  for(let i=0;i<=100;i++){
+    const {br}=getBRDR(i);
+    const sx=pad.l+(i/100)*gw, sy=pad.t+(1-br/55)*gh;
+    i===0?ctx.moveTo(sx,sy):ctx.lineTo(sx,sy);
+  } ctx.stroke();
+
+  // Death rate
+  ctx.beginPath(); ctx.strokeStyle='#2980b9'; ctx.lineWidth=2.5;
+  for(let i=0;i<=100;i++){
+    const {dr}=getBRDR(i);
+    const sx=pad.l+(i/100)*gw, sy=pad.t+(1-dr/55)*gh;
+    i===0?ctx.moveTo(sx,sy):ctx.lineTo(sx,sy);
+  } ctx.stroke();
+
+  // Current position line
+  const cx2=pad.l+(stagePos/100)*gw;
+  ctx.strokeStyle='#C9A961'; ctx.lineWidth=2.5;
+  ctx.beginPath(); ctx.moveTo(cx2,pad.t); ctx.lineTo(cx2,pad.t+gh); ctx.stroke();
+  const {br:cBR,dr:cDR}=getBRDR(stagePos);
+  ctx.beginPath(); ctx.arc(cx2,pad.t+(1-cBR/55)*gh,5,0,Math.PI*2); ctx.fillStyle='#c0392b'; ctx.fill();
+  ctx.beginPath(); ctx.arc(cx2,pad.t+(1-cDR/55)*gh,5,0,Math.PI*2); ctx.fillStyle='#2980b9'; ctx.fill();
+
+  // Axis labels
+  ctx.fillStyle='#7A7A7A'; ctx.font='10px Nunito'; ctx.textAlign='left';
+  for(let v=0;v<=50;v+=10){
+    const sy=pad.t+(1-v/55)*gh;
+    ctx.fillText(v+'‰',2,sy+4);
+  }
+
+  // Legend
+  ctx.font='bold 11px Nunito'; ctx.textAlign='left';
+  ctx.fillStyle='#c0392b'; ctx.fillText('── Birth Rate', pad.l+8, pad.t+gh-8);
+  ctx.fillStyle='#2980b9'; ctx.fillText('── Death Rate', pad.l+gw/2+8, pad.t+gh-8);
+
+  // Update metrics
+  const stage = getStage(stagePos);
+  const stageData = stages[stage];
+  document.getElementById('br-val').textContent = Math.round(cBR);
+  document.getElementById('dr-val').textContent = Math.round(cDR);
+  document.getElementById('ngr-val').textContent = (cBR-cDR>0?'+':'')+Math.round(cBR-cDR);
+  document.getElementById('pop-val').textContent = Math.round(10+stagePos*1.5)+'M';
+  document.getElementById('stv').textContent = 'Stage '+(stage+1);
+  document.getElementById('stage-num').textContent = 'Stage '+(stage+1);
+  document.getElementById('stage-num').style.color = stageData.color;
+  document.getElementById('stage-name').textContent = stageData.name;
+  document.getElementById('stage-desc').textContent = stageData.desc;
+
+  ctx.setTransform(1,0,0,1,0,0);
+}
+
+function loop(){ drawChart(); requestAnimationFrame(loop); }
+loop();
+</script>
+</body>
+</html>
